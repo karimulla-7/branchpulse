@@ -99,7 +99,48 @@ def load_data():
     )
 
     return summary, visits, staff, feedback
-def train_model(summary):
+  # --------------------------------------------------------- BRANCH INFO
+def branch_info(summary, visits, staff):
+    info = {}
+
+    for branch in sorted(summary["branch"].dropna().unique()):
+        branch_visits = visits[visits["branch"] == branch]
+        branch_staff = staff[staff["branch"] == branch]
+
+        avg_service = branch_visits["service_min"].mean()
+        total_counters = branch_staff["counters_total"].median()
+
+        if pd.isna(avg_service) or avg_service <= 0:
+            avg_service = 5.0
+
+        if pd.isna(total_counters) or total_counters < 1:
+            total_counters = 1
+
+        service_types = (
+            branch_visits["service_type"]
+            .fillna("")
+            .astype(str)
+            .str.lower()
+        )
+
+        digital_share = service_types.str.contains(
+            "passbook|kyc|digital|mobile|online",
+            regex=True
+        ).mean()
+
+        appointment_share = (
+            branch_visits["is_appointment"].astype(float).mean()
+        )
+
+        info[branch] = {
+            "avg_service_min": float(avg_service),
+            "total_counters": int(round(total_counters)),
+            "digital_share": float(digital_share),
+            "appointment_share": float(appointment_share)
+        }
+
+    return info
+  def train_model(summary):
     """Train on the first 3 weeks, test on the last week, then retrain on everything.
     Returns (model, branch_ids, metrics)."""
     branch_ids = {b: i for i, b in enumerate(sorted(summary.branch.unique()))}
