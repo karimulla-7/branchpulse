@@ -24,9 +24,6 @@ DATA_DIR = BASE_DIR / "data"
 HOURS = list(range(9, 17))
 FEATURES = ["branch_id", "hour", "weekday", "is_month_end", "day"]
 
-DIGITAL_FRIENDLY = ["Passbook/Statement", "KYC Update"]      # can be done in the app
-APPOINTMENT_SERVICES = ["Loan Enquiry", "Account Opening"]    # better with an appointment
-
 
 # ---------------------------------------------------------------- 1. LOAD
 def load_data():
@@ -53,21 +50,6 @@ def load_data():
     staff = pd.read_csv(f"{DATA_DIR}/staff.csv", parse_dates=["date"])
     feedback = pd.read_csv(f"{DATA_DIR}/feedback.csv", parse_dates=["date"])
     return summary, visits, staff, feedback
-
-
-def branch_info(summary, visits, staff):
-    """One row of facts per branch: counters, average service time, service mix."""
-    info = {}
-    for b, g in visits.groupby("branch"):
-        info[b] = {
-            "total_counters": int(staff[staff.branch == b].counters_total.max()),
-            "avg_service_min": float(g.service_min.mean()),
-            "digital_share": float(g.service_type.isin(DIGITAL_FRIENDLY).mean()),
-            "appointment_share": float(g.service_type.isin(APPOINTMENT_SERVICES).mean()),
-            "high_value_share": float((g.customer_segment == "High-Value").mean()),
-        }
-    return info
-
 
 # ------------------------------------------------------------ 2. TRAIN
 def _add_features(df, branch_ids):
