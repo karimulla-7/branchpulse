@@ -27,8 +27,6 @@ FEATURES = ["branch_id", "hour", "weekday", "is_month_end", "day"]
 
 # ---------------------------------------------------------------- 1. LOAD
 def load_data():
-   def load_data():
-
     required_files = [
         "hourly_summary.csv",
         "visits.csv",
@@ -38,39 +36,69 @@ def load_data():
 
     missing = [
         file for file in required_files
-        if not (DATA_DIR / file).exists()
+        if not (DATA_DIR / file).is_file()
     ]
 
     if missing:
         raise FileNotFoundError(
-            f"Missing files: {missing}. "
-            f"Expected data folder: {DATA_DIR}"
+            f"Missing CSV files: {missing}. Expected folder: {DATA_DIR}"
         )
 
     summary = pd.read_csv(
         DATA_DIR / "hourly_summary.csv",
         parse_dates=["date"]
     )
-
     visits = pd.read_csv(
         DATA_DIR / "visits.csv",
         parse_dates=["date"]
     )
-
-    staff = pd.read_csv(DATA_DIR / "staff.csv")
-    feedback = pd.read_csv(DATA_DIR / "feedback.csv")
+    staff = pd.read_csv(
+        DATA_DIR / "staff.csv",
+        parse_dates=["date"]
+    )
+    feedback = pd.read_csv(
+        DATA_DIR / "feedback.csv",
+        parse_dates=["date"]
+    )
 
     return summary, visits, staff, feedback
-# ------------------------------------------------------------ 2. TRAIN
-def _add_features(df, branch_ids):
-    df = df.copy()
-    df["branch_id"] = df["branch"].map(branch_ids)
-    df["weekday"] = df["date"].dt.weekday
-    df["day"] = df["date"].dt.day
-    df["is_month_end"] = ((df["day"] <= 5) | (df["day"] >= 28)).astype(int)
-    return df
+# ---------------------------------------------------------------- 1. LOAD
+def load_data():
+    required_files = [
+        "hourly_summary.csv",
+        "visits.csv",
+        "staff.csv",
+        "feedback.csv"
+    ]
 
+    missing = [
+        file for file in required_files
+        if not (DATA_DIR / file).is_file()
+    ]
 
+    if missing:
+        raise FileNotFoundError(
+            f"Missing CSV files: {missing}. Expected folder: {DATA_DIR}"
+        )
+
+    summary = pd.read_csv(
+        DATA_DIR / "hourly_summary.csv",
+        parse_dates=["date"]
+    )
+    visits = pd.read_csv(
+        DATA_DIR / "visits.csv",
+        parse_dates=["date"]
+    )
+    staff = pd.read_csv(
+        DATA_DIR / "staff.csv",
+        parse_dates=["date"]
+    )
+    feedback = pd.read_csv(
+        DATA_DIR / "feedback.csv",
+        parse_dates=["date"]
+    )
+
+    return summary, visits, staff, feedback
 def train_model(summary):
     """Train on the first 3 weeks, test on the last week, then retrain on everything.
     Returns (model, branch_ids, metrics)."""
