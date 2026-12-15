@@ -27,24 +27,6 @@ FEATURES = ["branch_id", "hour", "weekday", "is_month_end", "day"]
 
 # ---------------------------------------------------------------- 1. LOAD
 def load_data():
-    print("Checking data folder:", DATA_DIR)
-    print("Folder exists:", DATA_DIR.exists())
-
-    if not DATA_DIR.exists():
-        raise FileNotFoundError(f"Data folder not found: {DATA_DIR}")
-
-    print("Available files:", list(DATA_DIR.glob("*")))
-
-    summary = pd.read_csv(
-        DATA_DIR / "hourly_summary.csv",
-        parse_dates=["date"]
-    )
-
-    visits = pd.read_csv(DATA_DIR / "visits.csv")
-    staff = pd.read_csv(DATA_DIR / "staff.csv")
-    feedback = pd.read_csv(DATA_DIR / "feedback.csv")
-
-    return summary, visits, staff, feedback
     summary = pd.read_csv(f"{DATA_DIR}/hourly_summary.csv", parse_dates=["date"])
     visits = pd.read_csv(f"{DATA_DIR}/visits.csv", parse_dates=["date"])
     staff = pd.read_csv(f"{DATA_DIR}/staff.csv", parse_dates=["date"])
