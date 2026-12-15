@@ -27,12 +27,40 @@ FEATURES = ["branch_id", "hour", "weekday", "is_month_end", "day"]
 
 # ---------------------------------------------------------------- 1. LOAD
 def load_data():
-    summary = pd.read_csv(f"{DATA_DIR}/hourly_summary.csv", parse_dates=["date"])
-    visits = pd.read_csv(f"{DATA_DIR}/visits.csv", parse_dates=["date"])
-    staff = pd.read_csv(f"{DATA_DIR}/staff.csv", parse_dates=["date"])
-    feedback = pd.read_csv(f"{DATA_DIR}/feedback.csv", parse_dates=["date"])
-    return summary, visits, staff, feedback
+   def load_data():
 
+    required_files = [
+        "hourly_summary.csv",
+        "visits.csv",
+        "staff.csv",
+        "feedback.csv"
+    ]
+
+    missing = [
+        file for file in required_files
+        if not (DATA_DIR / file).exists()
+    ]
+
+    if missing:
+        raise FileNotFoundError(
+            f"Missing files: {missing}. "
+            f"Expected data folder: {DATA_DIR}"
+        )
+
+    summary = pd.read_csv(
+        DATA_DIR / "hourly_summary.csv",
+        parse_dates=["date"]
+    )
+
+    visits = pd.read_csv(
+        DATA_DIR / "visits.csv",
+        parse_dates=["date"]
+    )
+
+    staff = pd.read_csv(DATA_DIR / "staff.csv")
+    feedback = pd.read_csv(DATA_DIR / "feedback.csv")
+
+    return summary, visits, staff, feedback
 # ------------------------------------------------------------ 2. TRAIN
 def _add_features(df, branch_ids):
     df = df.copy()
