@@ -140,7 +140,7 @@ def branch_info(summary, visits, staff):
         }
 
     return info
-  def train_model(summary):
+def train_model(summary):
     """Train on the first 3 weeks, test on the last week, then retrain on everything.
     Returns (model, branch_ids, metrics)."""
     branch_ids = {b: i for i, b in enumerate(sorted(summary.branch.unique()))}
