@@ -9,9 +9,9 @@ import streamlit as st
 
 import core
 
-st.write("CORE FILE:", core.__file__)
+st.write("Loaded core file:", core.__file__)
 
-required = [
+functions = [
     "load_data",
     "branch_info",
     "train_model",
@@ -22,10 +22,8 @@ required = [
     "feedback_insights"
 ]
 
-st.write("MISSING FUNCTIONS:", [
-    name for name in required if not hasattr(core, name)
-])
-
+for name in functions:
+    st.write(name, hasattr(core, name))
 from core import (
     load_data, branch_info, train_model, forecast_day, analyze,
     recommend, simulate_wait, feedback_insights
