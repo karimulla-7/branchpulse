@@ -7,11 +7,29 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from core import (load_data, branch_info, train_model, forecast_day, analyze,
-                  recommend, simulate_wait, feedback_insights)
+import core
 
-st.set_page_config(page_title="BranchPulse", page_icon="🏦", layout="wide")
+st.write("CORE FILE:", core.__file__)
 
+required = [
+    "load_data",
+    "branch_info",
+    "train_model",
+    "forecast_day",
+    "analyze",
+    "recommend",
+    "simulate_wait",
+    "feedback_insights"
+]
+
+st.write("MISSING FUNCTIONS:", [
+    name for name in required if not hasattr(core, name)
+])
+
+from core import (
+    load_data, branch_info, train_model, forecast_day, analyze,
+    recommend, simulate_wait, feedback_insights
+)
 
 @st.cache_resource
 def setup():
